@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { profile } from "@/config/profile";
 import siteContent from "@/data/site-content.json";
+import { featuredProjects } from "@/lib/featured-projects";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = profile.site.url;
@@ -25,6 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    { url: `${baseUrl}/projects` },
+    ...featuredProjects.map(({ slug }) => ({ url: `${baseUrl}/projects/${slug}` })),
     ...postUrls,
   ];
 }

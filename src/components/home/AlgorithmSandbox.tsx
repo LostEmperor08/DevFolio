@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, RotateCcw, Cpu } from "lucide-react";
-import { sfx } from "@/lib/audio";
 
 interface Node {
   x: number;
@@ -10,47 +9,28 @@ interface Node {
   state: "empty" | "obstacle" | "visited" | "path" | "start" | "end";
 }
 
+const rows = 9;
+const cols = 15;
+
+function makeGrid(randomize: boolean): Node[][] {
+  return Array.from({ length: rows }, (_, y) => Array.from({ length: cols }, (_, x) => {
+    const state = y === 4 && x === 1 ? "start"
+      : y === 4 && x === 13 ? "end"
+      : x > 3 && x < 12 && (randomize ? Math.random() < 0.22 : (x + y * 3) % 7 === 2)
+        ? "obstacle" : "empty";
+    return { x, y, state };
+  }));
+}
+
 export function AlgorithmSandbox() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isRunning, setIsRunning] = useState(false);
-  const [stats, setStats] = useState({ visited: 0, latency: "0.0ms", status: "Idle" });
+  const [stats, setStats] = useState({ visited: 0, latency: "0.0ms", status: "Ready" });
   const [announcement, setAnnouncement] = useState("Algorithm sandbox ready.");
 
-  const rows = 9;
-  const cols = 15;
   const gridRef = useRef<Node[][]>([]);
 
-  // Initialize graph
-  const initGrid = (isUserReset = false) => {
-    const grid: Node[][] = [];
-    for (let r = 0; r < rows; r++) {
-      const row: Node[] = [];
-      for (let c = 0; c < cols; c++) {
-        const isStart = r === 4 && c === 1;
-        const isEnd = r === 4 && c === 13;
-        // Random obstacles
-        const isObstacle =
-          !isStart &&
-          !isEnd &&
-          Math.random() < 0.22 &&
-          (c > 3 && c < 12);
-        row.push({
-          x: c,
-          y: r,
-          state: isStart ? "start" : isEnd ? "end" : isObstacle ? "obstacle" : "empty",
-        });
-      }
-      grid.push(row);
-    }
-    gridRef.current = grid;
-    setStats({ visited: 0, latency: "0.0ms", status: "Ready" });
-    if (isUserReset) {
-      setAnnouncement("Grid regenerated with fresh random obstacles. Ready to compute.");
-    }
-    draw();
-  };
-
-  const draw = () => {
+  const draw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -133,20 +113,28 @@ export function AlgorithmSandbox() {
         ctx.restore();
       }
     }
-  };
-
-  useEffect(() => {
-    initGrid(false);
   }, []);
 
+  useEffect(() => {
+    gridRef.current = makeGrid(false);
+    draw();
+  }, [draw]);
+
+  function resetGrid() {
+    gridRef.current = makeGrid(true);
+    setStats({ visited: 0, latency: "0.0ms", status: "Ready" });
+    setAnnouncement("Grid regenerated. Ready to compute.");
+    draw();
+  }
+
   const runPathfinding = async () => {
-    if (isRunning) return;
+    if (isRunning || gridRef.current.length === 0) return;
+    const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setIsRunning(true);
-    sfx.playMechanicalSwitch();
     setStats({ visited: 0, latency: "Calculating...", status: "Tracing" });
     setAnnouncement("Dijkstra pathfinding search initiated. Exploring graph nodes...");
 
-    // Breadth-First / Dijkstra simulation
+    // Breadth-first search is equivalent to Dijkstra on an equal-cost grid.
     const grid = gridRef.current;
     const start = { r: 4, c: 1 };
     const end = { r: 4, c: 13 };
@@ -184,8 +172,10 @@ export function AlgorithmSandbox() {
       }
 
       // Draw frame
-      draw();
-      await new Promise((res) => setTimeout(res, 22));
+      if (animate) {
+        draw();
+        await new Promise((res) => setTimeout(res, 22));
+      }
 
       // Neighbors
       const dirs = [
@@ -223,12 +213,13 @@ export function AlgorithmSandbox() {
         if (!(curr.r === end.r && curr.c === end.c)) {
           grid[curr.r][curr.c].state = "path";
           pathLength++;
-          draw();
-          await new Promise((res) => setTimeout(res, 35));
+          if (animate) {
+            draw();
+            await new Promise((res) => setTimeout(res, 35));
+          }
         }
         curr = parentMap.get(`${curr.r},${curr.c}`)!;
       }
-      sfx.playDispatchSuccess();
       const elapsed = (performance.now() - startTime).toFixed(1);
       setStats({
         visited: visitCount,
@@ -249,6 +240,7 @@ export function AlgorithmSandbox() {
       );
     }
 
+    draw();
     setIsRunning(false);
   };
 
@@ -266,7 +258,7 @@ export function AlgorithmSandbox() {
               <Cpu className="w-4 h-4" />
             </span>
             <span className="text-xs font-mono font-medium text-white">
-              Live Algorithm Sandbox
+              Dijkstra playground
             </span>
           </div>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-red-950/40 border border-red-800/40 text-red-400">
@@ -275,7 +267,7 @@ export function AlgorithmSandbox() {
         </div>
 
         <p className="text-zinc-400 text-xs mb-3 font-mono">
-          Interactive low-latency Dijkstra pathfinding engine. Watch crimson routing waves discover optimal pathways.
+          A browser demo that shows which cells the algorithm visits on the way to the shortest path.
         </p>
 
         {/* Canvas viewport (Hidden from screen readers since live region announces state) */}
@@ -293,7 +285,7 @@ export function AlgorithmSandbox() {
         <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400 mt-3 pt-2.5 border-t border-zinc-800/60">
           <span>Visited: <strong className="text-white">{stats.visited}</strong></span>
           <span>•</span>
-          <span>Compute: <strong className="text-red-400">{stats.latency}</strong></span>
+          <span>Elapsed: <strong className="text-red-400">{stats.latency}</strong></span>
         </div>
       </div>
 
@@ -304,7 +296,6 @@ export function AlgorithmSandbox() {
           disabled={isRunning}
           aria-label={isRunning ? "Calculating optimal path" : "Run Dijkstra pathfinding algorithm"}
           aria-busy={isRunning}
-          onMouseEnter={() => sfx.playSynthHum()}
           className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-red-500/40 hover:border-red-500 disabled:opacity-50 transition-all shadow-sm focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none"
         >
           <Play className="w-3.5 h-3.5 text-red-400 fill-red-400" />
@@ -312,10 +303,7 @@ export function AlgorithmSandbox() {
         </button>
 
         <button
-          onClick={() => {
-            sfx.playMechanicalSwitch();
-            initGrid(true);
-          }}
+          onClick={resetGrid}
           disabled={isRunning}
           aria-label="Reset grid and regenerate random obstacles"
           title="Reset grid & regenerate random obstacles"

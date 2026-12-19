@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Copy, Check, Volume2, VolumeX, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { sfx } from "@/lib/audio";
@@ -35,10 +35,11 @@ export function LivePresence({ email }: LivePresenceProps) {
 
   // Sync SFX state
   useEffect(() => {
-    setSoundActive(sfx.isEnabled());
+    const timer = window.setTimeout(() => setSoundActive(sfx.isEnabled()), 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
-  const handleCopyEmail = async () => {
+  const handleCopyEmail = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(email);
       setCopied(true);
@@ -51,7 +52,7 @@ export function LivePresence({ email }: LivePresenceProps) {
     } catch {
       toast.error("Failed to copy email.");
     }
-  };
+  }, [email]);
 
   const toggleSound = () => {
     const nextState = sfx.toggle();
@@ -82,7 +83,7 @@ export function LivePresence({ email }: LivePresenceProps) {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [email]);
+  }, [handleCopyEmail]);
 
   return (
     <div className="w-full mb-8 space-y-3">

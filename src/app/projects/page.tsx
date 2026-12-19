@@ -1,43 +1,44 @@
 import type { Metadata } from "next";
-import { getSiteData } from "@/lib/content";
+import { FeaturedProjectCard } from "@/components/projects/FeaturedProjectCard";
 import { ProjectXRayCard } from "@/components/projects/ProjectXRayCard";
-import { Layers } from "lucide-react";
+import { getSiteData } from "@/lib/content";
+import { featuredProjects } from "@/lib/featured-projects";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Projects & Systems | Samarth Patil",
-  description: "Interactive architecture inspection stage for scalable systems, C++, and Web3 tools.",
+  title: "Projects",
+  description: "Hackathon builds and architecture experiments from Samarth Patil.",
 };
 
 export default async function ProjectsPage() {
-  const { projects } = await getSiteData();
+  const { projects = [] } = await getSiteData();
 
   return (
-    <main className="pb-20 space-y-8">
-      <header className="border-b border-zinc-800/80 pb-6 space-y-2">
-        <div className="flex items-center gap-2 text-xs font-mono text-red-400">
-          <Layers className="w-4 h-4" />
-          <span>The &quot;X-Ray&quot; Blueprint Stage</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-          Systems Built & Engineered
-        </h1>
-        <p className="text-zinc-400 text-sm sm:text-base max-w-2xl leading-relaxed">
-          Interactive project showcases. Drag the vertical divider on each card to peel back the frontend and inspect the internal data flow, or execute embedded micro-demos.
-        </p>
+    <main className="space-y-9 pb-16">
+      <header className="space-y-3 border-b border-zinc-800 pb-6">
+        <p className="font-mono text-xs uppercase tracking-widest text-rose-300">Build notes / Projects</p>
+        <h1 className="text-4xl font-semibold tracking-tight text-zinc-50 sm:text-5xl">Projects</h1>
+        <p className="max-w-lg leading-relaxed text-zinc-300">Team builds with source code, plus a few ideas I’ve explored through simulations.</p>
       </header>
-
-      {/* Projects List */}
-      <section className="space-y-8">
-        {projects && projects.length > 0 ? (
-          projects.map((project) => (
-            <ProjectXRayCard key={project.slug} project={project} />
-          ))
-        ) : (
-          <p className="text-zinc-500 font-mono text-sm">No projects published yet.</p>
-        )}
+      <section aria-labelledby="featured" className="space-y-4">
+        <h2 id="featured" className="text-2xl font-semibold tracking-tight text-zinc-100">Selected work</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {featuredProjects.map((project, index) => <FeaturedProjectCard key={project.slug} project={project} number={index + 1} />)}
+        </div>
       </section>
+      {projects.length > 0 && (
+        <section aria-labelledby="concepts" className="space-y-4 border-t border-zinc-800 pt-7">
+          <h2 id="concepts" className="text-2xl font-semibold tracking-tight text-zinc-100">Architecture concepts</h2>
+          <p className="max-w-xl text-sm leading-relaxed text-zinc-300">Design sketches with scripted walkthroughs. These demos do not run a backend or report measured performance.</p>
+          {projects.map((project) => (
+            <details key={project.slug} className="rounded-xl border border-zinc-800 bg-zinc-950/70">
+              <summary className="cursor-pointer px-4 py-3 font-medium text-zinc-100 hover:text-rose-300">{project.title}</summary>
+              <ProjectXRayCard project={project} />
+            </details>
+          ))}
+        </section>
+      )}
     </main>
   );
 }

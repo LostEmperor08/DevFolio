@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { getSiteData } from "@/lib/content";
 import { PhysicsLanyard } from "@/components/contact/PhysicsLanyard";
-import { HoldToDispatch } from "@/components/contact/HoldToDispatch";
-import { Mail, ArrowUpRight, Radio } from "lucide-react";
+import { Mail, ArrowUpRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon, XIcon, InstagramIcon } from "@/components/icons/SocialIcons";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Contact & Dispatch | Samarth Patil",
-  description: "Interactive physics developer lanyard and instant transmission dispatch.",
+  title: "Contact",
+  description: "Email Samarth Patil or find him on LinkedIn and GitHub.",
 };
 
 export default async function ContactPage() {
@@ -28,14 +27,14 @@ export default async function ContactPage() {
       handle: "in/samarth-raghuram-patil",
       href: profile.linkedin || "https://in.linkedin.com/in/samarth-raghuram-patil-835596361",
       icon: LinkedinIcon,
-      sub: "Professional network & verified credentials",
+      sub: "Professional profile",
     },
     {
       title: "X (Twitter)",
       handle: "@lostemperor_08",
       href: profile.x || "https://x.com/lostemperor_08",
       icon: XIcon,
-      sub: "Tech insights & architectural banter",
+      sub: "Short updates and links",
     },
     {
       title: "GitHub",
@@ -49,41 +48,15 @@ export default async function ContactPage() {
   return (
     <main className="pb-20 space-y-10">
       <header className="border-b border-zinc-800/80 pb-6 space-y-2">
-        <div className="flex items-center gap-2 text-xs font-mono text-red-400">
-          <Radio className="w-4 h-4 animate-pulse" />
-          <span>Physics Lanyard & Instant Dispatch Stage</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-          Initiate Contact & Transmission
-        </h1>
-        <p className="text-zinc-400 text-sm sm:text-base max-w-2xl leading-relaxed">
-          Grab and flick the physics developer lanyard, or charge the Hold-to-Dispatch console to send your transmission directly.
-        </p>
+        <p className="mb-2 font-mono text-xs uppercase tracking-widest text-rose-300">Build notes / Contact</p>
+        <h1 className="text-4xl font-semibold tracking-tight text-zinc-50 sm:text-5xl">Get in touch</h1>
+        <p className="mt-3 leading-relaxed text-zinc-300">For internships, student projects, or a quick hello, email is the easiest way to reach me.</p>
       </header>
-
-      {/* Physics Lanyard & Hold-to-Dispatch Grid */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Physics Lanyard Pass */}
-        <div className="lg:col-span-5 w-full">
-          <PhysicsLanyard />
-        </div>
-
-        {/* Right: Hold to Dispatch Console */}
-        <div className="lg:col-span-7 w-full">
-          <HoldToDispatch
-            email={profile.email}
-            github={profile.github}
-            linkedin={profile.linkedin}
-            x={profile.x}
-            instagram={profile.instagram}
-          />
-        </div>
-      </section>
 
       {/* Direct Verified Connection Channels */}
       <section className="space-y-4 pt-4">
         <h2 className="text-xs font-mono uppercase tracking-wider text-zinc-400">
-          Verified Direct Channels
+          Contact links
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -106,7 +79,7 @@ export default async function ContactPage() {
                       <h3 className="font-semibold text-white text-base group-hover:text-red-400 transition-colors">
                         {item.title}
                       </h3>
-                      <p className="text-zinc-400 font-mono text-xs mt-0.5">
+                      <p className="mt-0.5 break-all font-mono text-xs text-zinc-400">
                         {item.handle}
                       </p>
                     </div>
@@ -121,6 +94,11 @@ export default async function ContactPage() {
           })}
         </div>
       </section>
+
+      <details className="rounded-xl border border-zinc-800 bg-zinc-950/70">
+        <summary className="cursor-pointer px-5 py-4 text-sm font-medium text-zinc-200">Try the original interactive contact card</summary>
+        <div className="max-w-sm p-4"><PhysicsLanyard /></div>
+      </details>
     </main>
   );
 }

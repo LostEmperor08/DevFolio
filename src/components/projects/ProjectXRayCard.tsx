@@ -1,25 +1,34 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useSyncExternalStore } from "react";
 import { ProjectData } from "@/lib/content";
 import {
   Layers,
   ArrowRight,
   Play,
   RotateCcw,
-  Smartphone,
   Sliders,
 } from "lucide-react";
-import { GithubIcon } from "@/components/icons/SocialIcons";
-import { sfx } from "@/lib/audio";
 
 interface ProjectXRayCardProps {
   project: ProjectData;
 }
 
+const coarsePointer = "(pointer: coarse)";
+
+function subscribeToPointer(listener: () => void) {
+  const media = window.matchMedia(coarsePointer);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+
 export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
   const [sliderPos, setSliderPos] = useState(50); // percentage 0 - 100
-  const [isCoarsePointer, setIsCoarsePointer] = useState(false);
+  const isCoarsePointer = useSyncExternalStore(
+    subscribeToPointer,
+    () => window.matchMedia(coarsePointer).matches,
+    () => false,
+  );
   const isDragging = useRef(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -27,23 +36,11 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
   const [isDemoRunning, setIsDemoRunning] = useState(false);
   const [terminalLogs, setTerminalLogs] = useState<string[]>([]);
 
-  // Detect coarse pointers (touch/mobile devices)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mql = window.matchMedia("(pointer: coarse)");
-    setIsCoarsePointer(mql.matches);
-
-    const handler = (e: MediaQueryListEvent) => setIsCoarsePointer(e.matches);
-    mql.addEventListener("change", handler);
-    return () => mql.removeEventListener("change", handler);
-  }, []);
-
   // Slider Dragging handler (for fine pointers only to prevent mobile scroll interference)
   const handlePointerDown = (e: React.PointerEvent) => {
     if (isCoarsePointer) return;
     isDragging.current = true;
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
-    sfx.playMechanicalSwitch();
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
@@ -69,19 +66,15 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
     if (e.key === "ArrowLeft") {
       e.preventDefault();
       setSliderPos((prev) => Math.max(0, prev - 10));
-      sfx.playMechanicalSwitch();
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
       setSliderPos((prev) => Math.min(100, prev + 10));
-      sfx.playMechanicalSwitch();
     } else if (e.key === "Home") {
       e.preventDefault();
       setSliderPos(0);
-      sfx.playMechanicalSwitch();
     } else if (e.key === "End") {
       e.preventDefault();
       setSliderPos(100);
-      sfx.playMechanicalSwitch();
     }
   };
 
@@ -90,20 +83,21 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
     if (isDemoRunning) return;
     setIsDemoRunning(true);
     setTerminalLogs([]);
-    sfx.playMechanicalSwitch();
 
     const lines = [
-      `$ ${project.microDemo.command}`,
+      `Example command: ${project.microDemo.command}`,
       ...project.microDemo.output,
     ];
 
-    for (let i = 0; i < lines.length; i++) {
-      await new Promise((res) => setTimeout(res, 220));
-      setTerminalLogs((prev) => [...prev, lines[i]]);
-      sfx.playSynthHum();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTerminalLogs(lines);
+    } else {
+      for (const line of lines) {
+        await new Promise((resolve) => setTimeout(resolve, 220));
+        setTerminalLogs((previous) => [...previous, line]);
+      }
     }
 
-    sfx.playDispatchSuccess();
     setIsDemoRunning(false);
   };
 
@@ -117,44 +111,18 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
               {project.category}
             </span>
             <span className="text-zinc-600">•</span>
-            <span className="text-xs font-mono text-zinc-400">Architecture Stage</span>
+            <span className="text-xs font-mono text-zinc-400">Simulated walkthrough</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white group-hover:text-red-400 transition-colors">
+          <h3 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white group-hover:text-red-400 transition-colors">
             {project.title}
-          </h2>
+          </h3>
 
           <p className="text-zinc-400 text-sm sm:text-base mt-1.5 max-w-2xl leading-relaxed">
             {project.tagline}
           </p>
         </div>
 
-        {/* Action Links */}
-        <div className="flex items-center gap-2 self-start sm:self-center">
-          {project.githubUrl && (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub Repository"
-              onClick={() => sfx.playMechanicalSwitch()}
-              onMouseEnter={() => sfx.playSynthHum()}
-              className="p-2.5 rounded-full border border-zinc-800 hover:border-red-500/50 bg-zinc-900/60 hover:bg-zinc-900 text-zinc-400 hover:text-white transition-colors focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none"
-            >
-              <GithubIcon className="w-4 h-4" />
-            </a>
-          )}
-        </div>
-      </div>
-
-      {/* 2. Key Metrics Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl border border-zinc-800/80 bg-black/60">
-        {project.metrics.map((metric, idx) => (
-          <div key={idx} className="flex items-center gap-2 text-xs font-mono">
-            <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
-            <span className="text-zinc-300 font-semibold">{metric}</span>
-          </div>
-        ))}
       </div>
 
       {/* 3. The Architecture X-Ray Inspection Stage (Interactive Slider or Mobile Toggle) */}
@@ -172,7 +140,6 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
                 type="button"
                 onClick={() => {
                   setSliderPos(100);
-                  sfx.playMechanicalSwitch();
                 }}
                 className={`py-1 px-2.5 rounded text-[11px] font-mono transition-colors ${
                   sliderPos >= 50
@@ -186,7 +153,6 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
                 type="button"
                 onClick={() => {
                   setSliderPos(0);
-                  sfx.playMechanicalSwitch();
                 }}
                 className={`py-1 px-2.5 rounded text-[11px] font-mono transition-colors ${
                   sliderPos < 50
@@ -208,8 +174,9 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
           ref={containerRef}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          className={`relative w-full h-72 sm:h-80 rounded-xl border border-zinc-800 bg-black overflow-hidden select-none touch-none ${
-            isCoarsePointer ? "cursor-default" : "cursor-ew-resize"
+          onPointerCancel={() => { isDragging.current = false; }}
+          className={`relative w-full h-72 sm:h-80 rounded-xl border border-zinc-800 bg-black overflow-hidden select-none ${
+            isCoarsePointer ? "cursor-default" : "cursor-ew-resize touch-none"
           }`}
           style={{ WebkitUserSelect: "none" }}
         >
@@ -220,7 +187,7 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
                 <span className="h-2 w-2 rounded-full bg-red-500 animate-ping" />
                 Under-The-Hood Pipeline Architecture
               </span>
-              <span className="text-[10px] font-mono text-zinc-500">Live Dataflow</span>
+              <span className="text-[10px] font-mono text-zinc-500">Illustrative flow</span>
             </div>
 
             {/* Architecture Node Conduit Graph */}
@@ -250,7 +217,7 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
 
             <div className="text-[11px] font-mono text-zinc-500 border-t border-zinc-800/80 pt-2 flex items-center justify-between">
               <span>Stack: {project.stack.join(" • ")}</span>
-              <span className="text-red-400">Deterministic Zero-Copy Path</span>
+              <span className="text-red-400">Proposed stack</span>
             </div>
           </div>
 
@@ -266,7 +233,7 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
                 <span className="h-2.5 w-2.5 rounded-full bg-red-500/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/80" />
-                <span className="text-xs font-mono text-zinc-400 ml-2">Production Surface</span>
+                <span className="text-xs font-mono text-zinc-400 ml-2">Interface mockup</span>
               </div>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">
                 Client View
@@ -277,8 +244,8 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
             <div className="my-auto space-y-3">
               <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/40 backdrop-blur-sm">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-mono font-medium text-white">System Status: OPERATIONAL</span>
-                  <span className="text-xs font-mono text-emerald-400">99.99% Uptime</span>
+                  <span className="text-xs font-mono font-medium text-white">Example display</span>
+                  <span className="text-xs font-mono text-emerald-400">Not live</span>
                 </div>
                 <p className="text-zinc-400 text-xs leading-relaxed">
                   {project.frontendPreview}
@@ -330,17 +297,16 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
 
       {/* 4. Embedded Micro-Demo Terminal */}
       <div className="rounded-xl border border-zinc-800/80 bg-black/80 p-4 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-mono text-zinc-300">
             <Sliders className="w-3.5 h-3.5 text-red-400" />
-            <span>Interactive Micro-Demo Terminal</span>
+            <span>Scripted demo</span>
           </div>
 
           <button
             onClick={runMicroDemo}
             disabled={isDemoRunning}
-            onMouseEnter={() => sfx.playSynthHum()}
-            aria-label={isDemoRunning ? "Simulating command execution" : `Run micro-demo: ${project.microDemo.prompt}`}
+            aria-label={isDemoRunning ? "Playing simulated output" : `Run simulated demo: ${project.title}`}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-red-500/40 hover:border-red-500 transition-all disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none"
           >
             {isDemoRunning ? (
@@ -351,24 +317,24 @@ export function ProjectXRayCard({ project }: ProjectXRayCardProps) {
             ) : (
               <>
                 <Play className="w-3 h-3 text-red-400 fill-red-400" />
-                <span>{project.microDemo.prompt}</span>
+                <span>Run simulated demo</span>
               </>
             )}
           </button>
         </div>
 
         {/* Terminal Output Screen */}
-        <div className="min-h-[90px] max-h-36 overflow-y-auto p-3 rounded-lg bg-[#070709] border border-zinc-900 font-mono text-[11px] space-y-1.5 text-zinc-400 select-text">
+        <div role="log" aria-label="Simulated output" className="min-h-[90px] max-h-36 overflow-auto break-words p-3 rounded-lg bg-[#070709] border border-zinc-900 font-mono text-[11px] space-y-1.5 text-zinc-400 select-text">
           {terminalLogs.length === 0 ? (
             <p className="text-zinc-600 italic">
-              Click &quot;{project.microDemo.prompt}&quot; above to watch real-time simulated telemetry output.
+              Plays a prepared example for {project.microDemo.prompt.toLowerCase()}. It does not execute a command.
             </p>
           ) : (
             terminalLogs.map((log, lIdx) => (
               <p
                 key={lIdx}
                 className={
-                  log.startsWith("$")
+                  log.startsWith("Example command:")
                     ? "text-red-400 font-semibold"
                     : log.includes("✓")
                     ? "text-emerald-400"

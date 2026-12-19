@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { sfx } from "@/lib/audio";
 
 export function Footer() {
   const pathname = usePathname() || "/";
@@ -18,11 +17,9 @@ export function Footer() {
       </div>
       <p>
         <a
-          href="https://github.com/LostEmperor08"
+          href="https://github.com/LostEmperor08/DevFolio"
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => sfx.playClick()}
-          onMouseEnter={() => sfx.playHover()}
           className="hover:text-red-400 transition-colors"
         >
           View Source ↗
