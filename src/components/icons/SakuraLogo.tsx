@@ -1,4 +1,4 @@
-import React from "react";
+import { useId } from "react";
 
 interface SakuraLogoProps {
   className?: string;
@@ -7,6 +7,7 @@ interface SakuraLogoProps {
 }
 
 export function SakuraLogo({ className = "w-full h-full", glow = true }: SakuraLogoProps) {
+  const glowId = useId();
   // 5 petals rotated at 0, 72, 144, 216, 288 degrees around center (50, 50)
   const angles = [0, 72, 144, 216, 288];
 
@@ -19,22 +20,16 @@ export function SakuraLogo({ className = "w-full h-full", glow = true }: SakuraL
       role="img"
       aria-label="White Sakura Emblem"
     >
-      <defs>
-        {/* Subtle center glow filter */}
-        <filter id="sakura-glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="2" result="blur" />
-          <feComposite in="SourceGraphic" in2="blur" operator="over" />
-        </filter>
-        {/* Ambient crimson center gradient */}
-        <radialGradient id="center-ruby-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ef4444" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* Optional ambient backglow */}
       {glow && (
-        <circle cx="50" cy="50" r="32" fill="url(#center-ruby-glow)" />
+        <>
+          <defs>
+            <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#ef4444" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#ef4444" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="32" fill={`url(#${glowId})`} />
+        </>
       )}
 
       {/* 5 Petals */}

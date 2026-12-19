@@ -21,10 +21,11 @@ export function PersonaProvider({ children }: { children: React.ReactNode }) {
   const [persona, setPersonaState] = useState<PersonaMode>("crimson");
 
   useEffect(() => {
-    const saved = localStorage.getItem("devfolio_persona") as PersonaMode;
-    if (saved === "crimson" || saved === "moonlight") {
-      setPersonaState(saved);
-    }
+    const timer = window.setTimeout(() => {
+      const saved = localStorage.getItem("devfolio_persona");
+      if (saved === "crimson" || saved === "moonlight") setPersonaState(saved);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const setPersona = (mode: PersonaMode) => {

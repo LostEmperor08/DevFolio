@@ -33,7 +33,7 @@ export interface ProjectData {
   title: string;
   tagline: string;
   category: string;
-  metrics: string[];
+  metrics?: string[];
   stack: string[];
   githubUrl?: string;
   liveUrl?: string;
@@ -63,8 +63,8 @@ const fallbackData: SiteData = {
     name: "Samarth Patil",
     handle: "LostEmperor08",
     headline: "Hey, I’m Samarth.",
-    subheadline: "ISE student building scalable software systems.",
-    bio: "I engineer scalable, high-performance software and clean system architectures. Focused on algorithmic problem solving, backend scalability, C++, Python automation, and modern full-stack web applications. Driven by writing robust, intentional code with high craft.",
+    subheadline: "First-year Information Science Engineering student at REVA University, exploring backend development and cybersecurity.",
+    bio: "I learn by building small systems, testing how they work, and writing down what I find.",
     github: "https://github.com/LostEmperor08",
     email: "namaste@samarthpatil.com",
     linkedin: "https://in.linkedin.com/in/samarth-raghuram-patil-835596361",

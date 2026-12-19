@@ -1,56 +1,26 @@
-# Samarth Patil — Portfolio ⚡
+# DevFolio · Samarth Patil
 
-A high-performance, minimalist developer portfolio and micro-CMS built with Next.js 16, TypeScript, and Tailwind CSS v4.
+[Live portfolio](https://samarthpatil.com). A Next.js portfolio and blog with project case studies, a shortest-path playground and clearly labeled architecture simulations.
 
-## 🌟 Overview
+## Run locally
 
-- **Design Philosophy**: Minimalist dark editorial aesthetic with deep black backgrounds (`#050505`), clean typography, crimson accents, and custom monochrome sakura insignia.
-- **Micro-CMS**: Lightweight single-file JSON content layer (`src/data/site-content.json`) with an integrated admin management interface at `/admin`.
-- **Fast & Static**: Zero heavy database or ORM overhead. Ultra-fast page generation and edge deployment on Vercel.
-- **Clean SEO & Standards**: Dynamic metadata, OpenGraph, JSON-LD structured data, RSS feed (`/feed.xml`), `sitemap.xml`, and `robots.txt`.
+Use Node.js 20.9 or newer.
 
-## 🛠 Tech Stack
-
-- **Framework**: Next.js 16 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS v4 + `@tailwindcss/postcss`
-- **Icons**: Lucide React
-- **Notifications**: Sonner
-
-## 💻 Local Development
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/LostEmperor08/DevFolio.git
-   cd DevFolio
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Run the local development server:**
-   ```bash
-   npm run dev
-   ```
-
-Open [http://localhost:3000](http://localhost:3000) to view your portfolio.
-
-## 📂 Project Structure
-
-```text
-├── public/                 # Static assets, sakura insignia, and icons
-├── src/
-│   ├── app/                # Next.js App Router (pages, metadata, feeds)
-│   ├── components/         # Shared minimalist UI & layout components
-│   ├── config/             # Profile configuration & social links
-│   ├── data/               # Unified content store (site-content.json)
-│   └── lib/                # Utility helpers & JSON content management
-└── README.md
+```sh
+npm ci
+npm run dev
 ```
 
-## 📄 License
+Open [localhost:3000](http://localhost:3000). Before opening a pull request, run:
 
-MIT License — see LICENSE for details.
+```sh
+npm run lint
+npm run build
+npx tsc --noEmit
+```
 
+## Content and deployment
+
+- **Project case studies:** Edit `src/lib/featured-projects.ts`. Link directly to source code, credit the team, and add individual contributions and measurements only when you can cite them.
+- **Profile, blog and architecture concepts:** `src/data/site-content.json`. Public profile, blog and project index routes render from the checked-in data. Case-study pages and sitemap links are built from the case-study list. The concepts show scripted scenarios, not live systems.
+- **CMS:** Configure `ADMIN_PASSCODE` through the environment before using the admin. For local edits, the CMS writes to the local JSON file. With a server-side `GITHUB_TOKEN` in production, it can commit changes to GitHub; the public site reads the deployed copy of the file, so publishing those edits requires a deployment for the updated commit. `GITHUB_REPO_OWNER`, `GITHUB_REPO_NAME` and `GITHUB_BRANCH` override the default repository target. Do not put credentials in git or exercise the CMS against production while testing a preview.
