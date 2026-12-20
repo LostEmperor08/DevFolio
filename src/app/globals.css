@@ -79,3 +79,30 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Gallery frame. The blog, contact page and editor keep their existing content layouts. */
+.gallery-shell {
+  position: relative;
+  width: min(100% - clamp(1.25rem, 5vw, 5rem), 78rem);
+  margin-inline: auto;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.gallery-shell--narrow { max-width: 48rem; }
+.gallery-nav {
+  min-height: 4.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 1.2rem;
+  padding: .45rem .2rem;
+  color: #f7efde;
+}
+.gallery-nav a { display: inline-flex; min-height: 44px; align-items: center; font-size: .85rem; }
+.gallery-nav a:hover, .gallery-nav a[aria-current="page"] { color: #e8f99a; text-decoration: underline; text-underline-offset: .24em; }
+.gallery-mark { gap: .5rem; font-weight: 700; }
+.gallery-mark svg { color: #e8f99a; flex: none; }
+.gallery-nav nav { display: flex; flex-wrap: wrap; gap: .15rem clamp(.65rem, 2.2vw, 1.7rem); }

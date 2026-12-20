@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
+import { SiteShell } from "@/components/layout/SiteShell";
 import { PersonaProvider } from "@/context/PersonaContext";
 import { Toaster } from "sonner";
 
@@ -44,13 +43,7 @@ export default function RootLayout({
       >
         <PersonaProvider>
           <Toaster richColors position="bottom-right" theme="dark" />
-          <div className="relative z-10 max-w-3xl mx-auto w-full px-4 sm:px-6 flex-1 flex flex-col justify-between">
-            <div>
-              <Navbar />
-              {children}
-            </div>
-            <Footer />
-          </div>
+          <SiteShell>{children}</SiteShell>
         </PersonaProvider>
       </body>
     </html>

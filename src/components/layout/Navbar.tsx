@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SakuraLogo } from "@/components/icons/SakuraLogo";
 
 const links = [
   { name: "Home", href: "/" },
@@ -16,22 +15,22 @@ export function Navbar() {
   const admin = pathname.startsWith("/admin");
 
   return (
-    <header className="my-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-zinc-800 pb-2 sm:my-5">
-      <Link href="/" aria-label="Samarth Patil, home" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-zinc-100 hover:text-rose-300">
-        <span aria-hidden="true" className="size-7"><SakuraLogo className="size-full" glow={false} /></span>
-        <span className="hidden min-[420px]:inline">Samarth Patil</span>
+    <header className="gallery-nav">
+      <Link href="/" aria-label="Signal Archive by Samarth Patil, home" className="gallery-mark">
+        <svg aria-hidden="true" viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.4">
+          <circle cx="16" cy="16" r="13" />
+          <ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(-45 16 16)" />
+          <circle cx="16" cy="16" r="2" fill="currentColor" />
+        </svg>
+        <span>Signal Archive</span>
       </Link>
       {admin ? (
-        <Link href="/" className="text-sm text-zinc-300 hover:text-white">← View site</Link>
+        <Link href="/">← View site</Link>
       ) : (
-        <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-x-3 sm:gap-x-5">
+        <nav aria-label="Main navigation">
           {links.map(({ href, name }) => {
             const active = href === "/" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
-            return (
-              <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center text-sm ${active ? "font-semibold text-rose-300" : "text-zinc-300 hover:text-white"}`}>
-                {name}
-              </Link>
-            );
+            return <Link key={href} href={href} aria-current={active ? "page" : undefined}>{name}</Link>;
           })}
         </nav>
       )}

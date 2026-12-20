@@ -1,9 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { AlgorithmSandbox } from "@/components/home/AlgorithmSandbox";
-import { SakuraLogo } from "@/components/icons/SakuraLogo";
-import { FeaturedProjectCard } from "@/components/projects/FeaturedProjectCard";
+import { SignalExhibits } from "@/components/signal/SignalExhibits";
+import styles from "@/components/signal/signal.module.css";
 import { getSiteData } from "@/lib/content";
-import { featuredProjects } from "@/lib/featured-projects";
 
 export const dynamic = "force-dynamic";
 
@@ -12,58 +12,60 @@ export default async function Home() {
   const latestPost = posts[0];
 
   return (
-    <main className="space-y-12 pb-14 sm:space-y-16">
-      <section aria-labelledby="intro" className="relative isolate overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950/90 px-6 py-8 sm:px-10 sm:py-12">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-6 top-5 -z-10 size-40 rotate-12 text-rose-400 opacity-10 sm:right-6 sm:size-56">
-          <SakuraLogo className="size-full" />
+    <main className={styles.archive} id="main-content">
+      <section className={styles.cover} aria-labelledby="intro">
+        <div className={styles.coverText}>
+          <p className={styles.label}><span className={styles.dot} aria-hidden="true" /> Samarth Patil / Bengaluru</p>
+          <h1 id="intro" className={styles.display}>Signal<br /><em>Archive.</em></h1>
+          <p className={styles.lead}>I’m Samarth, a first-year ISE student at REVA exploring backend development and cybersecurity. My projects ask what we can learn from the traces a system leaves behind.</p>
+          <div className={styles.actions}>
+            <a href="#exhibits" className={styles.ticket}>Explore the work <span aria-hidden="true">↓</span></a>
+            <a href={profile.github} className={styles.textLink}>GitHub <span aria-hidden="true">↗︎</span></a>
+          </div>
         </div>
-        <p className="font-mono text-xs uppercase tracking-widest text-rose-300">Build notes · Bengaluru</p>
-        <h1 id="intro" className="mt-4 max-w-xl text-4xl font-semibold tracking-tight text-zinc-50 sm:text-6xl">{profile.headline}</h1>
-        <p className="mt-3 max-w-lg text-base leading-relaxed text-zinc-200 sm:text-lg">{profile.subheadline}</p>
-        <p className="mt-3 max-w-lg text-sm leading-relaxed text-zinc-400">{profile.bio}</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/projects" className="inline-flex min-h-11 items-center rounded-lg bg-rose-200 px-4 text-sm font-semibold text-zinc-950 hover:bg-rose-100">
-            View projects <span aria-hidden="true" className="ml-2">→</span>
-          </Link>
-          <a href={profile.github} className="inline-flex min-h-11 items-center rounded-lg border border-zinc-700 px-4 text-sm font-medium text-zinc-100 hover:border-zinc-400">GitHub</a>
-        </div>
+        <figure className={styles.coverArt}>
+          <Image src="/signal/field.svg" alt="" width={720} height={650} unoptimized fetchPriority="high" />
+          <figcaption className={styles.label}><span>Fig. 00 / Contour study</span><span>Vol. 01</span></figcaption>
+        </figure>
       </section>
 
-      <section aria-labelledby="work" className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="work" className="text-2xl font-semibold tracking-tight text-zinc-100">Selected work</h2>
-          <Link href="/projects" className="text-sm text-zinc-300 underline decoration-zinc-600 underline-offset-4 hover:text-white">All projects</Link>
+      <section aria-labelledby="exhibits" className={styles.section}>
+        <div className={styles.sectionHead}>
+          <div><p className={styles.label}>01 / Project gallery</p><h2 id="exhibits">The exhibits.</h2></div>
+          <Link href="/projects" className={styles.textLink}>Project index <span aria-hidden="true">↗︎</span></Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {featuredProjects.map((project, index) => <FeaturedProjectCard key={project.slug} project={project} number={index + 1} />)}
+        <SignalExhibits />
+      </section>
+
+      <section aria-labelledby="lab" className={styles.lab}>
+        <div>
+          <p className={styles.label}>02 / Interactive study</p>
+          <h2 id="lab">A path through<br /> the noise.</h2>
+          <p>Run the shortest-path playground and watch which cells it checks before it reaches the goal. All steps cost the same here, so breadth-first search finds the same shortest path as Dijkstra.</p>
         </div>
+        <AlgorithmSandbox />
       </section>
 
       {latestPost && (
-        <section aria-labelledby="writing" className="space-y-3 border-t border-zinc-800 pt-7">
-          <h2 id="writing" className="text-2xl font-semibold tracking-tight text-zinc-100">From the blog</h2>
-          <p className="font-mono text-xs text-zinc-400">{latestPost.category} · {latestPost.date}</p>
-          <Link href={`/blog/${latestPost.slug}`} className="inline-block font-medium text-rose-300 hover:text-rose-200">{latestPost.title} <span aria-hidden="true">→</span></Link>
-          <p className="max-w-lg text-sm leading-relaxed text-zinc-300">{latestPost.description}</p>
+        <section className={styles.dispatch} aria-labelledby="dispatch">
+          <div><p className={styles.label}>03 / Writing</p><h2 id="dispatch">Field notes.</h2></div>
+          <article>
+            <p className={styles.label}>{latestPost.category} / {latestPost.date}</p>
+            <h3><Link className={styles.textLink} href={`/blog/${latestPost.slug}`}>{latestPost.title} <span aria-hidden="true">↗︎</span></Link></h3>
+            <p>{latestPost.description}</p>
+            <Link href="/blog" className={styles.textLink}>All writing <span aria-hidden="true">↗︎</span></Link>
+          </article>
         </section>
       )}
 
-      <section aria-labelledby="contact" className="border-t border-zinc-800 pt-7">
-        <h2 id="contact" className="text-2xl font-semibold tracking-tight text-zinc-100">Say hello</h2>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-300">I’m happy to talk about internship opportunities and student projects.</p>
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-rose-300">
-          <a className="break-all underline-offset-4 hover:underline" href={`mailto:${profile.email}`}>{profile.email}</a>
-          {profile.linkedin && <a className="underline-offset-4 hover:underline" href={profile.linkedin}>LinkedIn</a>}
+      <section className={styles.contact} aria-labelledby="say-hello">
+        <p className={styles.label}>04 / Correspondence</p>
+        <h2 id="say-hello">Say hello.</h2>
+        <p>Up for an internship conversation or a student project? Drop me a note.</p>
+        <div className={styles.actions}>
+          <a href={`mailto:${profile.email}`} className={styles.ticket}>{profile.email} <span aria-hidden="true">↗︎</span></a>
+          {profile.linkedin && <a href={profile.linkedin} className={styles.textLink}>LinkedIn <span aria-hidden="true">↗︎</span></a>}
         </div>
-      </section>
-
-      <section aria-labelledby="lab" className="space-y-4 border-t border-zinc-800 pt-7">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-rose-300">Lab / 01</p>
-          <h2 id="lab" className="mt-2 text-2xl font-semibold tracking-tight text-zinc-100">A shortest-path experiment</h2>
-          <p className="mt-2 max-w-lg text-sm leading-relaxed text-zinc-300">Find the shortest path across a grid. Since every step has the same cost, a breadth-first search gives the same result as Dijkstra.</p>
-        </div>
-        <AlgorithmSandbox />
       </section>
     </main>
   );

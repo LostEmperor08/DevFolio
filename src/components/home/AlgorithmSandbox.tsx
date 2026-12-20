@@ -46,7 +46,7 @@ export function AlgorithmSandbox() {
     const grid = gridRef.current;
 
     // Draw background connections
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+    ctx.strokeStyle = "rgba(218, 208, 237, 0.12)";
     ctx.lineWidth = 1;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -85,26 +85,26 @@ export function AlgorithmSandbox() {
           ctx.shadowBlur = 12;
           ctx.fill();
         } else if (node.state === "end") {
-          ctx.fillStyle = "#ef4444";
-          ctx.shadowColor = "#ef4444";
+          ctx.fillStyle = "#f3b8b5";
+          ctx.shadowColor = "#f3b8b5";
           ctx.shadowBlur = 14;
           ctx.fill();
         } else if (node.state === "obstacle") {
-          ctx.fillStyle = "#18181b";
-          ctx.strokeStyle = "#27272a";
+          ctx.fillStyle = "#3d3553";
+          ctx.strokeStyle = "#685777";
           ctx.lineWidth = 1;
           ctx.fill();
           ctx.stroke();
         } else if (node.state === "path") {
-          ctx.fillStyle = "#f87171";
-          ctx.shadowColor = "#ef4444";
+          ctx.fillStyle = "#e8f99a";
+          ctx.shadowColor = "#f3b8b5";
           ctx.shadowBlur = 10;
           ctx.fill();
         } else if (node.state === "visited") {
-          ctx.fillStyle = "rgba(239, 68, 68, 0.45)";
+          ctx.fillStyle = "rgba(232, 249, 154, 0.5)";
           ctx.fill();
         } else {
-          ctx.fillStyle = "#09090b";
+          ctx.fillStyle = "#201c35";
           ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
           ctx.lineWidth = 1;
           ctx.fill();
@@ -132,7 +132,7 @@ export function AlgorithmSandbox() {
     const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setIsRunning(true);
     setStats({ visited: 0, latency: "Calculating...", status: "Tracing" });
-    setAnnouncement("Dijkstra pathfinding search initiated. Exploring graph nodes...");
+    setAnnouncement("Shortest-path search started. Exploring grid cells…");
 
     // Breadth-first search is equivalent to Dijkstra on an equal-cost grid.
     const grid = gridRef.current;
@@ -245,7 +245,7 @@ export function AlgorithmSandbox() {
   };
 
   return (
-    <div className="flex flex-col justify-between h-full rounded-2xl border border-zinc-800/80 bg-zinc-950/60 backdrop-blur-xl p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-red-500/40 transition-all duration-300 group">
+    <div className="flex flex-col justify-between h-full min-w-0 border border-[#756589] bg-[#18162b] p-3 sm:p-5">
       {/* Accessible Live Region for Assistive Technologies */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
@@ -254,14 +254,14 @@ export function AlgorithmSandbox() {
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-red-400 group-hover:scale-105 transition-transform">
+            <span className="p-1.5 border border-[#756589] text-[#e8f99a]">
               <Cpu className="w-4 h-4" />
             </span>
             <span className="text-xs font-mono font-medium text-white">
-              Dijkstra playground
+              Shortest-path playground
             </span>
           </div>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-red-950/40 border border-red-800/40 text-red-400">
+          <span className="text-[10px] font-mono px-2 py-0.5 border border-[#756589] text-[#e8f99a]">
             {stats.status}
           </span>
         </div>
@@ -271,7 +271,7 @@ export function AlgorithmSandbox() {
         </p>
 
         {/* Canvas viewport (Hidden from screen readers since live region announces state) */}
-        <div className="relative w-full aspect-[15/9] rounded-xl border border-zinc-800/90 bg-black/80 overflow-hidden shadow-inner">
+        <div className="relative w-full aspect-[15/9] border border-[#756589] bg-[#201c35] overflow-hidden shadow-inner">
           <canvas
             ref={canvasRef}
             aria-hidden="true"
@@ -285,7 +285,7 @@ export function AlgorithmSandbox() {
         <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400 mt-3 pt-2.5 border-t border-zinc-800/60">
           <span>Visited: <strong className="text-white">{stats.visited}</strong></span>
           <span>•</span>
-          <span>Elapsed: <strong className="text-red-400">{stats.latency}</strong></span>
+          <span>Elapsed: <strong className="text-[#e8f99a]">{stats.latency}</strong></span>
         </div>
       </div>
 
@@ -294,11 +294,11 @@ export function AlgorithmSandbox() {
         <button
           onClick={runPathfinding}
           disabled={isRunning}
-          aria-label={isRunning ? "Calculating optimal path" : "Run Dijkstra pathfinding algorithm"}
+          aria-label={isRunning ? "Calculating optimal path" : "Run shortest-path search"}
           aria-busy={isRunning}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-red-500/40 hover:border-red-500 disabled:opacity-50 transition-all shadow-sm focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 min-h-11 text-xs font-mono font-semibold text-white bg-zinc-900 hover:bg-zinc-800 border border-[#756589] hover:border-[#e8f99a] disabled:opacity-50 transition-all shadow-sm focus-visible:ring-2 focus-visible:ring-[#e8f99a] focus-visible:outline-none"
         >
-          <Play className="w-3.5 h-3.5 text-red-400 fill-red-400" />
+          <Play className="w-3.5 h-3.5 text-[#e8f99a] fill-[#e8f99a]" />
           <span>{isRunning ? "Computing..." : "Run Algorithm"}</span>
         </button>
 
@@ -307,7 +307,7 @@ export function AlgorithmSandbox() {
           disabled={isRunning}
           aria-label="Reset grid and regenerate random obstacles"
           title="Reset grid & regenerate random obstacles"
-          className="p-2 rounded-lg border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-900 text-zinc-400 hover:text-white transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none"
+          className="p-2 min-h-11 min-w-11 inline-flex justify-center items-center border border-[#756589] hover:border-[#e8f99a] bg-zinc-900/60 hover:bg-zinc-900 text-zinc-400 hover:text-white transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-[#e8f99a] focus-visible:outline-none"
         >
           <RotateCcw className="w-3.5 h-3.5" />
         </button>

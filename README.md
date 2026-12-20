@@ -19,6 +19,10 @@ npm run build
 npx tsc --noEmit
 ```
 
+## Signal Archive design
+
+The homepage, project gallery, blog index, and contact page use a print-inspired layout and three original vector illustrations in `public/signal`. The artwork is conceptual, not a screenshot or project output. Existing article URLs, contact tools, and editor workflows are preserved.
+
 ## Content and deployment
 
 - **Project case studies:** Edit `src/lib/featured-projects.ts`. Link directly to source code, credit the team, and add individual contributions and measurements only when you can cite them.
